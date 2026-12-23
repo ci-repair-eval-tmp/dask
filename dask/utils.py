@@ -148,7 +148,7 @@ def _deprecated_kwarg(
     new_arg_name: str | None = None,
     mapping: Mapping[Any, Any] | Callable[[Any], Any] | None = None,
     stacklevel: int = 2,
-    comment: str | None = None
+    comment: str | None = None,
 ) -> Callable[[F], F]:
     """
     Decorator to deprecate a keyword argument of a function.
@@ -219,7 +219,7 @@ def _deprecated_kwarg(
             "mapping from old to new argument values must be dict or callable!"
         )
 
-    comment = f"\n{comment}" or ""
+    comment_str: str = f"\n{comment}" if comment else ""
 
     def _deprecated_kwarg(func: F) -> F:
         @wraps(func)
@@ -232,7 +232,7 @@ def _deprecated_kwarg(
                         f"the {repr(old_arg_name)} keyword is deprecated and "
                         "will be removed in a future version. Please take "
                         f"steps to stop the use of {repr(old_arg_name)}"
-                    ) + comment
+                    ) + comment_str
                     warnings.warn(msg, FutureWarning, stacklevel=stacklevel)
                     kwargs[old_arg_name] = old_arg_value
                     return func(*args, **kwargs)
@@ -254,7 +254,7 @@ def _deprecated_kwarg(
                         f"use {repr(new_arg_name)} instead."
                     )
 
-                warnings.warn(msg + comment, FutureWarning, stacklevel=stacklevel)
+                warnings.warn(msg + comment_str, FutureWarning, stacklevel=stacklevel)
                 if kwargs.get(new_arg_name) is not None:
                     msg = (
                         f"Can only specify {repr(old_arg_name)} "
@@ -1196,7 +1196,7 @@ def asciitable(columns, rows):
     rows = [tuple(str(i) for i in r) for r in rows]
     columns = tuple(str(i) for i in columns)
     widths = tuple(max(max(map(len, x)), len(c)) for x, c in zip(zip(*rows), columns))
-    row_template = ("|" + (" %%-%ds |" * len(columns))) % widths
+    row_template = ("|" + " %%-%ds |" * len(columns)) % widths
     header = row_template % tuple(columns)
     bar = "+%s+" % "+".join("-" * (w + 2) for w in widths)
     data = "\n".join(row_template % r for r in rows)
@@ -1241,7 +1241,7 @@ class methodcaller:
         return getattr(__obj, self.method)(*args, **kwargs)
 
     def __reduce__(self):
-        return (methodcaller, (self.method,))
+        return methodcaller, (self.method,)
 
     def __str__(self):
         return f"<{self.__class__.__name__}: {self.method}>"
